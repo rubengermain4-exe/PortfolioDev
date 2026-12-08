@@ -389,3 +389,9 @@ button { color: inherit; }
 .status-idle { background: #faa61a; }
 .status-dnd { background: #ed4245; }
 @media (max-width: 700px) { .visual-avatar { width: 160px; height: 160px; } }
+
+/* Cartes projets cliquables */
+a.project-card { display: block; color: inherit; text-decoration: none; cursor: pointer; }
+a.project-card:focus-visible { outline: 2px solid #b08aff; outline-offset: 3px; }
+a.project-card:hover .project-arrow { background: rgba(155, 98, 255, .16); border-color: rgba(176, 138, 255, .55); }
+.project-image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }

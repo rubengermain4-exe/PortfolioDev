@@ -3,7 +3,7 @@
 // ID numérique de votre compte Discord (Paramètres > Avancés > Mode développeur,
 // puis clic droit sur votre profil > "Copier l'identifiant").
 // Vous devez aussi être membre du serveur https://discord.gg/lanyard pour que la synchro fonctionne.
-export const discordUserId = "1485258475700228108";
+export const discordUserId = "";
 
 export const profile = {
   name: "Ruben Germain",
@@ -66,6 +66,8 @@ export const projects = [
     description: "Un espace numérique pour faciliter l’accès aux ressources et accompagner les étudiants.",
     tags: ["Éducation", "Interface web"],
     status: "Projet à personnaliser",
+    url: "", // adresse du site ESJEC : toute la carte devient cliquable
+    image: "", // optionnel : capture d'écran du site (ex. "/esjec.png" dans le dossier public)
   },
   {
     title: "NovaChat",

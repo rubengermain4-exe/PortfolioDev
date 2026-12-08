@@ -237,7 +237,7 @@ function App() {
         </section>
 
         <section className="projects-section section-shell" id="projets">
-          <SectionHeading eyebrow="Sélection personnelle" title="Projets choisis" description="Des idées concrètes, des réalisations utiles — et encore de la place pour la suite." index="03" />
+          <SectionHeading eyebrow="Sélection personnelle" title="Projets réalisés" description="Des idées concrètes, des réalisations utiles — et encore de la place pour la suite." index="03" />
           <div className="projects-toolbar">
             <span className="projects-count"><span className="count-dot" /> {String(visibleProjects.length).padStart(2, "0")} projets présentés</span>
             <div className="filter-list" aria-label="Filtrer les projets">
@@ -247,21 +247,30 @@ function App() {
             </div>
           </div>
           <div className="projects-grid">
-            {visibleProjects.map((project, index) => (
-              <article className="project-card" key={project.title}>
+            {visibleProjects.map((project, index) => {
+              const CardTag = project.url ? "a" : "article";
+              const linkProps = project.url ? { href: project.url, target: "_blank", rel: "noreferrer", "aria-label": `${project.title} : ouvrir le site` } : {};
+              return (
+              <CardTag className={`project-card ${project.url ? "is-link" : ""}`} key={project.title} {...linkProps}>
                 <div className={`project-visual project-visual--${index % 3}`}>
                   <div className="project-visual-top"><span>{project.category.toUpperCase()}</span><span>{String(index + 1).padStart(2, "0")} / 05</span></div>
-                  <div className="project-image-slot"><span className="slot-plus">+</span><span>VOTRE VISUEL ICI</span></div>
-                  <span className="project-visual-bottom">EMPLACEMENT IMAGE À REMPLACER</span>
+                  {project.image ? (
+                    <img className="project-image" src={project.image} alt={`Aperçu de ${project.title}`} />
+                  ) : (
+                    <>
+                      <div className="project-image-slot"><span className="slot-plus">+</span><span>VOTRE VISUEL ICI</span></div>
+                      <span className="project-visual-bottom">EMPLACEMENT IMAGE À REMPLACER</span>
+                    </>
+                  )}
                 </div>
                 <div className="project-content">
-                  <div className="project-title-row"><div><span className="project-type">{project.type}</span><h3>{project.title}</h3></div><span className="project-arrow"><ArrowUpRight size={18} /></span></div>
+                  <div className="project-title-row"><div><span className="project-type">{project.type}</span><h3>{project.title}</h3></div>{project.url && <span className="project-arrow"><ArrowUpRight size={18} /></span>}</div>
                   <p>{project.description}</p>
                   <div className="project-tags">{project.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>
-                  <a className="project-link" href="#contact">Échanger sur le projet <ArrowRight size={14} /></a>
                 </div>
-              </article>
-            ))}
+              </CardTag>
+              );
+            })}
           </div>
           <p className="project-note"><span className="note-star">✳</span> Les descriptions, visuels et liens de chaque projet se modifient dans <code>src/content.js</code>.</p>
         </section>
