@@ -81,6 +81,45 @@ function App() {
   const { projects, mode: storageMode, saveProjects, resetProjects } = usePortfolioProjects();
   const [adminView, setAdminView] = useState("closed"); // "closed" | "login" | "panel"
 
+  // L'icône de l'onglet suit la photo de profil Discord (rognée en rond)
+  useEffect(() => {
+    if (!discord?.avatarUrl) return undefined;
+    const src = discord.avatarUrl.replace(".gif?", ".png?").replace("size=256", "size=64");
+    const setIcon = (href) => {
+      let link = document.querySelector('link[rel="icon"]');
+      if (!link) {
+        link = document.createElement("link");
+        link.rel = "icon";
+        document.head.appendChild(link);
+      }
+      link.type = "image/png";
+      link.removeAttribute("sizes");
+      link.href = href;
+    };
+    let cancelled = false;
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => {
+      if (cancelled) return;
+      try {
+        const canvas = document.createElement("canvas");
+        canvas.width = 64;
+        canvas.height = 64;
+        const ctx = canvas.getContext("2d");
+        ctx.beginPath();
+        ctx.arc(32, 32, 32, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.drawImage(img, 0, 0, 64, 64);
+        setIcon(canvas.toDataURL("image/png"));
+      } catch {
+        setIcon(src);
+      }
+    };
+    img.onerror = () => { if (!cancelled) setIcon(src); };
+    img.src = src;
+    return () => { cancelled = true; };
+  }, [discord?.avatarUrl]);
+
   const filters = useMemo(() => ["Tous", ...new Set(projects.map((project) => project.category))], [projects]);
   const currentFilter = filters.includes(activeFilter) ? activeFilter : "Tous";
   const visibleProjects = useMemo(
