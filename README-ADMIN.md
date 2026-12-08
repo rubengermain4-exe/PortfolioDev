@@ -11,8 +11,11 @@ Le mot de passe est vérifié côté navigateur : c'est un simple verrou de conf
 **Mode en ligne (recommandé)** — les modifications sont visibles par tous les visiteurs, et le mot de
 passe est vérifié côté serveur. Il utilise le Worker Cloudflare du dossier `worker/` :
 
-1. `npx wrangler kv namespace create PORTFOLIO` → copie l'`id` obtenu dans `wrangler.toml`.
-2. `npx wrangler secret put ADMIN_PASSWORD` → saisis ton mot de passe (il n'apparaît dans aucun fichier).
-3. `pnpm build` puis `npx wrangler deploy`.
+1. Déploie normalement : `wrangler.toml` ne contient pas d'`id` pour le KV, Wrangler le crée tout seul au premier déploiement.
+   (Si ton compte refuse la création automatique : crée un KV nommé PORTFOLIO dans Cloudflare → Storage & Databases → KV, puis ajoute sa ligne `id = "..."` sous `binding = "PORTFOLIO"`.)
+2. Ajoute le mot de passe comme **secret** : Cloudflare → Workers & Pages → ton Worker → Settings → Variables and Secrets → Add → type *Secret*, nom `ADMIN_PASSWORD`.
+   (ou en ligne de commande : `npx wrangler secret put ADMIN_PASSWORD`)
+
+Tant que le secret n'existe pas, la connexion à l'espace admin est refusée.
 
 Le site détecte automatiquement l'API : le badge de l'espace admin passe à « Synchronisé en ligne ».

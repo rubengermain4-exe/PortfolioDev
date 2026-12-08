@@ -10,4 +10,4 @@ run_worker_first = ["/api/*"]
 
 [[kv_namespaces]]
 binding = "PORTFOLIO"
-id = "REMPLACER_PAR_LID_DU_KV"
+# Pas d'id : Wrangler crée automatiquement le KV au premier déploiement.
