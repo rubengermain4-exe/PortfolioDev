@@ -23,8 +23,8 @@ export function AdminLogin({ mode, onSuccess, onClose }) {
     try {
       if (await verifyPassword(password, mode)) onSuccess();
       else { setError("Mot de passe incorrect."); setPassword(""); }
-    } catch {
-      setError("Connexion impossible, réessayez.");
+    } catch (err) {
+      setError(err.message || "Connexion impossible, réessayez.");
     } finally {
       setBusy(false);
     }

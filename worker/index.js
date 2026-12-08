@@ -9,9 +9,10 @@ async function sha256(text) {
 }
 
 async function isAdmin(request, env) {
-  const given = request.headers.get("x-admin-password") || "";
-  if (!env.ADMIN_PASSWORD || !given) return false;
-  const [a, b] = await Promise.all([sha256(given), sha256(env.ADMIN_PASSWORD)]);
+  const given = (request.headers.get("x-admin-password") || "").trim();
+  const expected = String(env.ADMIN_PASSWORD || "").trim(); // ignore les espaces collés par erreur
+  if (!expected || !given) return false;
+  const [a, b] = await Promise.all([sha256(given), sha256(expected)]);
   return crypto.subtle.timingSafeEqual(a, b);
 }
 
@@ -38,6 +39,7 @@ export default {
     }
 
     // Toutes les routes ci-dessous exigent le mot de passe admin
+    if (!String(env.ADMIN_PASSWORD || "").trim()) return json({ error: "not_configured" }, 503);
     if (!(await isAdmin(request, env))) return json({ error: "Non autorisé" }, 401);
 
     if (pathname === "/api/login" && method === "POST") return json({ ok: true });

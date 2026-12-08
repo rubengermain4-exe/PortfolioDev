@@ -93,6 +93,7 @@ export async function verifyPassword(password, mode) {
   if (!value) return false;
   if (mode === "remote") {
     const res = await fetch("/api/login", { method: "POST", headers: { "x-admin-password": value } });
+    if (res.status === 503) throw new Error("Le secret ADMIN_PASSWORD n'est pas encore configuré sur Cloudflare.");
     if (res.ok) adminPassword = value;
     return res.ok;
   }
