@@ -1,5 +1,10 @@
 // Personnalisez ici les informations du portfolio (textes, technologies et projets).
 // Laissez une valeur vide pour masquer une coordonnée ou un lien social.
+// ID numérique de votre compte Discord (Paramètres > Avancés > Mode développeur,
+// puis clic droit sur votre profil > "Copier l'identifiant").
+// Vous devez aussi être membre du serveur https://discord.gg/lanyard pour que la synchro fonctionne.
+export const discordUserId = "1485258475700228108";
+
 export const profile = {
   name: "Ruben Germain",
   role: "Développeur · Créateur · Passionné",

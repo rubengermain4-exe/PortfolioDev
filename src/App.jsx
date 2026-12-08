@@ -22,7 +22,16 @@ import {
   X,
   Zap,
 } from "lucide-react";
-import { profile, projects, services, skills, socialLinks } from "./content.js";
+import { discordUserId, profile, projects, services, skills, socialLinks } from "./content.js";
+import { useDiscordProfile } from "./useDiscordProfile.js";
+
+function BrandMark({ discord }) {
+  return (
+    <span className={`brand-mark ${discord?.avatarUrl ? "has-avatar" : ""}`}>
+      {discord?.avatarUrl ? <img src={discord.avatarUrl} alt="" /> : <>RG<span>.</span></>}
+    </span>
+  );
+}
 
 const navItems = [
   { id: "accueil", label: "Accueil" },
@@ -67,6 +76,7 @@ function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [formState, setFormState] = useState("idle");
   const [copied, setCopied] = useState(false);
+  const discord = useDiscordProfile(discordUserId);
 
   const visibleProjects = useMemo(
     () => activeFilter === "Tous" ? projects : projects.filter((project) => project.category === activeFilter),
@@ -120,7 +130,7 @@ function App() {
       <header className="site-header">
         <div className="header-inner">
           <a className="brand" href="#accueil" aria-label="Ruben Germain, accueil">
-            <span className="brand-mark">RG<span>.</span></span>
+            <BrandMark discord={discord} />
             <span className="brand-name">Ruben<span>Germain</span></span>
           </a>
           <nav className={`main-nav ${menuOpen ? "is-open" : ""}`} aria-label="Navigation principale">
@@ -166,12 +176,19 @@ function App() {
             <div className="visual-orbit visual-orbit--one" />
             <div className="visual-orbit visual-orbit--two" />
             <div className="visual-label"><span>ESPACE PERSONNEL</span><span>RG / 2026</span></div>
-            <div className="visual-placeholder">
-              <div className="placeholder-corners" aria-hidden="true"><span /><span /><span /><span /></div>
-              <div className="placeholder-icon"><Layers3 size={27} strokeWidth={1.3} /></div>
-              <span className="placeholder-title">Votre visuel, votre univers</span>
-              <span className="placeholder-caption">EMPLACEMENT À PERSONNALISER</span>
-            </div>
+            {discord?.avatarUrl ? (
+              <div className="visual-avatar">
+                <img src={discord.avatarUrl} alt={`Photo de profil de ${profile.name}`} />
+                <span className={`status-dot status-${discord.status}`} title={discord.status} />
+              </div>
+            ) : (
+              <div className="visual-placeholder">
+                <div className="placeholder-corners" aria-hidden="true"><span /><span /><span /><span /></div>
+                <div className="placeholder-icon"><Layers3 size={27} strokeWidth={1.3} /></div>
+                <span className="placeholder-title">Votre visuel, votre univers</span>
+                <span className="placeholder-caption">EMPLACEMENT À PERSONNALISER</span>
+              </div>
+            )}
             <div className="visual-note visual-note--top"><span className="note-pip" /> Création numérique</div>
             <div className="visual-note visual-note--bottom"><span className="note-code">{`</>`}</span> Idée → projet</div>
             <div className="hero-vertical-label">DÉVELOPPER AVEC INTENTION — 01</div>
@@ -310,7 +327,7 @@ function App() {
 
       <footer className="site-footer section-shell">
         <div className="footer-main">
-          <a className="brand footer-brand" href="#accueil"><span className="brand-mark">RG<span>.</span></span><span className="brand-name">Ruben<span>Germain</span></span></a>
+          <a className="brand footer-brand" href="#accueil"><BrandMark discord={discord} /><span className="brand-name">Ruben<span>Germain</span></span></a>
           <p className="footer-tagline">Développeur · Créateur · Passionné<br /><span>Construire, créer, innover. Ensemble.</span></p>
           <div className="footer-links"><span>EXPLORER</span>{navItems.slice(1, 6).map((item) => <a key={item.id} href={`#${item.id}`}>{item.label}</a>)}</div>
           <div className="footer-info"><span>EN BREF</span><p>Disponible pour de nouveaux projets.</p><p>Basé au {profile.location}.</p><p>Français · English</p></div>
