@@ -22,8 +22,10 @@ import {
   X,
   Zap,
 } from "lucide-react";
-import { discordUserId, profile, projects, services, skills, socialLinks } from "./content.js";
+import { discordUserId, profile, services, skills, socialLinks } from "./content.js";
 import { useDiscordProfile } from "./useDiscordProfile.js";
+import { AdminLogin, AdminPanel } from "./admin/AdminPanel.jsx";
+import { clearAdminSession, usePortfolioProjects } from "./admin/projectsStore.js";
 
 function BrandMark({ discord }) {
   return (
@@ -42,7 +44,6 @@ const navItems = [
   { id: "contact", label: "Contact" },
 ];
 
-const filters = ["Tous", "Web", "Discord", "Logiciel", "Jeux", "Vidéo"];
 const icons = {
   web: Globe2,
   bot: Bot,
@@ -77,10 +78,14 @@ function App() {
   const [formState, setFormState] = useState("idle");
   const [copied, setCopied] = useState(false);
   const discord = useDiscordProfile(discordUserId);
+  const { projects, mode: storageMode, saveProjects, resetProjects } = usePortfolioProjects();
+  const [adminView, setAdminView] = useState("closed"); // "closed" | "login" | "panel"
 
+  const filters = useMemo(() => ["Tous", ...new Set(projects.map((project) => project.category))], [projects]);
+  const currentFilter = filters.includes(activeFilter) ? activeFilter : "Tous";
   const visibleProjects = useMemo(
-    () => activeFilter === "Tous" ? projects : projects.filter((project) => project.category === activeFilter),
-    [activeFilter],
+    () => currentFilter === "Tous" ? projects : projects.filter((project) => project.category === currentFilter),
+    [currentFilter, projects],
   );
 
   useEffect(() => {
@@ -158,7 +163,7 @@ function App() {
           <div className="hero-copy">
             <span className="availability"><span className="availability-dot" /> OUVERT AUX NOUVEAUX PROJETS</span>
             <p className="hero-intro">Salut, moi c’est</p>
-            <h1>Ruben<br /><span>Germain</span><i>.</i></h1>
+            <h1>Ruben<br /><span>Germain</span><i><button type="button" className="admin-dot" onClick={() => setAdminView("login")} aria-label="Espace admin">.</button></i></h1>
             <p className="hero-role">Développeur <b>·</b> Créateur <b>·</b> Passionné</p>
             <p className="hero-description">Je transforme les idées en expériences numériques utiles — du site web au bot Discord, du logiciel aux univers de jeu.</p>
             <div className="hero-actions">
@@ -242,7 +247,7 @@ function App() {
             <span className="projects-count"><span className="count-dot" /> {String(visibleProjects.length).padStart(2, "0")} projets présentés</span>
             <div className="filter-list" aria-label="Filtrer les projets">
               {filters.map((filter) => (
-                <button key={filter} type="button" className={activeFilter === filter ? "filter-button active" : "filter-button"} aria-pressed={activeFilter === filter} onClick={() => setActiveFilter(filter)}>{filter}</button>
+                <button key={filter} type="button" className={currentFilter === filter ? "filter-button active" : "filter-button"} aria-pressed={currentFilter === filter} onClick={() => setActiveFilter(filter)}>{filter}</button>
               ))}
             </div>
           </div>
@@ -253,7 +258,7 @@ function App() {
               return (
               <CardTag className={`project-card ${project.url ? "is-link" : ""}`} key={project.title} {...linkProps}>
                 <div className={`project-visual project-visual--${index % 3}`}>
-                  <div className="project-visual-top"><span>{project.category.toUpperCase()}</span><span>{String(index + 1).padStart(2, "0")} / 05</span></div>
+                  <div className="project-visual-top"><span>{project.category.toUpperCase()}</span><span>{String(index + 1).padStart(2, "0")} / {String(projects.length).padStart(2, "0")}</span></div>
                   {project.image ? (
                     <img className="project-image" src={project.image} alt={`Aperçu de ${project.title}`} />
                   ) : (
@@ -343,6 +348,19 @@ function App() {
         </div>
         <div className="footer-bottom"><span>© {new Date().getFullYear()} Ruben Germain. Tous droits réservés.</span><a href="#accueil">Retour en haut <ArrowUpRight size={13} /></a><span>Fait avec soin <span className="footer-heart">♥</span> et du code.</span></div>
       </footer>
+      {adminView === "login" && (
+        <AdminLogin mode={storageMode} onSuccess={() => setAdminView("panel")} onClose={() => setAdminView("closed")} />
+      )}
+      {adminView === "panel" && (
+        <AdminPanel
+          projects={projects}
+          mode={storageMode}
+          onSave={saveProjects}
+          onReset={resetProjects}
+          onLogout={() => { clearAdminSession(); setAdminView("closed"); }}
+          onClose={() => setAdminView("closed")}
+        />
+      )}
     </>
   );
 }
