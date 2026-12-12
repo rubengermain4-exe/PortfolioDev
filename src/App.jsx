@@ -26,7 +26,6 @@ import { discordUserId, profile, services, skills, socialLinks } from "./content
 import { useDiscordProfile } from "./useDiscordProfile.js";
 import { AdminLogin, AdminPanel } from "./admin/AdminPanel.jsx";
 import { clearAdminSession, usePortfolioProjects } from "./admin/projectsStore.js";
-import MahoragaShimeji from "./MahoragaShimeji.jsx";
 
 function BrandMark({ discord }) {
   return (
@@ -401,7 +400,6 @@ function App() {
           onClose={() => setAdminView("closed")}
         />
       )}
-      <MahoragaShimeji />
     </>
   );
 }
