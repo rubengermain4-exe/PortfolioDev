@@ -221,6 +221,8 @@ function App() {
           </div>
 
           <div className="hero-visual" aria-label="Disque vinyle qui tourne">
+            <video className="visual-bg" src="/ocean.mp4" autoPlay muted loop playsInline preload="auto" aria-hidden="true" />
+            <div className="visual-shade" aria-hidden="true" />
             <div className="visual-label"><span>ESPACE PERSONNEL</span><span>RG / 2026</span></div>
             <div className="visual-disc">
               <video src="/cd.mp4" autoPlay muted loop playsInline preload="auto" aria-hidden="true" />
