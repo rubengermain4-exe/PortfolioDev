@@ -79,7 +79,8 @@ function App() {
   const [formState, setFormState] = useState("idle");
   const [copied, setCopied] = useState(false);
   const discord = useDiscordProfile(discordUserId);
-  const { projects, mode: storageMode, saveProjects, resetProjects } = usePortfolioProjects();
+  const { projects, tags: tagLibrary, mode: storageMode, saveProjects, resetProjects } = usePortfolioProjects();
+  const tagColors = useMemo(() => new Map(tagLibrary.map((t) => [t.label.toLowerCase(), t.color])), [tagLibrary]);
   const [adminView, setAdminView] = useState("closed"); // "closed" | "login" | "panel"
 
   // L'icône de l'onglet suit la photo de profil Discord (rognée en rond)
@@ -311,7 +312,7 @@ function App() {
                 <div className="project-content">
                   <div className="project-title-row"><div><span className="project-type">{project.type}</span><h3>{project.title}</h3></div>{project.url && <span className="project-arrow"><ArrowUpRight size={18} /></span>}</div>
                   <p>{project.description}</p>
-                  <div className="project-tags">{normalizeTags(project.tags).map((tag) => <span key={tag.label} className="project-tag" style={{ "--tag": tag.color }}>{tag.label}</span>)}</div>
+                  <div className="project-tags">{normalizeTags(project.tags).map((tag) => <span key={tag.label} className="project-tag" style={{ "--tag": tagColors.get(tag.label.toLowerCase()) || tag.color }}>{tag.label}</span>)}</div>
                 </div>
               </CardTag>
               );
@@ -394,6 +395,7 @@ function App() {
       {adminView === "panel" && (
         <AdminPanel
           projects={projects}
+          tags={tagLibrary}
           mode={storageMode}
           onSave={saveProjects}
           onReset={resetProjects}

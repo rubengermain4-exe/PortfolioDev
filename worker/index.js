@@ -26,7 +26,8 @@ export default {
 
     if (pathname === "/api/projects" && method === "GET") {
       const stored = await env.PORTFOLIO.get("projects", "json");
-      return json({ projects: stored });
+      const tags = await env.PORTFOLIO.get("tags", "json");
+      return json({ projects: stored, tags });
     }
 
     if (pathname.startsWith("/api/img/") && method === "GET") {
@@ -48,6 +49,12 @@ export default {
       const body = await request.json().catch(() => null);
       if (!body || !Array.isArray(body.projects) || body.projects.length > 100) return json({ error: "Données invalides" }, 400);
       await env.PORTFOLIO.put("projects", JSON.stringify(body.projects));
+      if (Array.isArray(body.tags) && body.tags.length <= 200) {
+        const tags = body.tags
+          .filter((t) => t && typeof t.label === "string" && t.label.trim())
+          .map((t) => ({ label: t.label.trim().slice(0, 40), color: /^#[0-9a-f]{6}$/i.test(t.color) ? t.color : "#9b62ff" }));
+        await env.PORTFOLIO.put("tags", JSON.stringify(tags));
+      }
       return json({ ok: true });
     }
 

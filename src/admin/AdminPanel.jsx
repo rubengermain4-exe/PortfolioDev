@@ -49,49 +49,81 @@ export function AdminLogin({ mode, onSuccess, onClose }) {
 }
 
 /* ───────────── Formulaire d'un projet ───────────── */
-function TagEditor({ tags, known, onChange }) {
+function NewTagForm({ onCreate }) {
   const [label, setLabel] = useState("");
   const [color, setColor] = useState(TAG_COLORS[0]);
-
-  function onLabel(value) {
-    setLabel(value);
-    const match = known.find((t) => t.label.toLowerCase() === value.trim().toLowerCase());
-    if (match) setColor(match.color); // même nom = même couleur que d'habitude
-  }
-  function add() {
+  async function add() {
     const clean = label.trim();
-    if (!clean || tags.some((t) => t.label.toLowerCase() === clean.toLowerCase())) return;
-    onChange([...tags, { label: clean, color }]);
+    if (!clean) return;
+    await onCreate({ label: clean, color });
     setLabel("");
   }
   return (
-    <div className="adm-field adm-field--wide adm-tags">
-      <span>Étiquettes (tags)</span>
-      <div className="adm-tag-list">
-        {tags.length === 0 && <small>Aucun tag pour l'instant.</small>}
-        {tags.map((tag, i) => (
-          <span className="adm-tag-chip" key={tag.label} style={{ "--tag": tag.color }}>
-            <input type="color" value={tag.color} aria-label={`Couleur de ${tag.label}`} onChange={(e) => onChange(tags.map((t, j) => (j === i ? { ...t, color: e.target.value } : t)))} />
-            {tag.label}
-            <button type="button" aria-label={`Retirer ${tag.label}`} onClick={() => onChange(tags.filter((_, j) => j !== i))}><X size={12} /></button>
-          </span>
-        ))}
+    <div className="adm-tag-new">
+      <input value={label} placeholder="Nouveau tag (ex. Éducation)" onChange={(e) => setLabel(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); add(); } }} />
+      <div className="adm-swatches" role="radiogroup" aria-label="Couleur du tag">
+        {TAG_COLORS.map((c) => <button type="button" key={c} role="radio" aria-checked={color === c} className={color === c ? "is-on" : ""} style={{ background: c }} onClick={() => setColor(c)} aria-label={c} />)}
+        <input type="color" value={color} onChange={(e) => setColor(e.target.value)} aria-label="Couleur personnalisée" />
       </div>
-      <div className="adm-tag-new">
-        <input value={label} list="adm-known-tags" placeholder="Nom du tag (ex. Éducation)" onChange={(e) => onLabel(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); add(); } }} />
-        <datalist id="adm-known-tags">{known.map((t) => <option key={t.label} value={t.label} />)}</datalist>
-        <div className="adm-swatches" role="radiogroup" aria-label="Couleur du tag">
-          {TAG_COLORS.map((c) => <button type="button" key={c} role="radio" aria-checked={color === c} className={color === c ? "is-on" : ""} style={{ background: c }} onClick={() => setColor(c)} aria-label={c} />)}
-          <input type="color" value={color} onChange={(e) => setColor(e.target.value)} aria-label="Couleur personnalisée" />
-        </div>
-        <button type="button" className="adm-btn" onClick={add} disabled={!label.trim()}><Plus size={14} /> Ajouter</button>
-      </div>
+      <button type="button" className="adm-btn" onClick={add} disabled={!label.trim()}><Plus size={14} /> Créer</button>
     </div>
   );
 }
 
-function ProjectForm({ initial, categories, knownTags, mode, onCancel, onSubmit }) {
-  const [draft, setDraft] = useState({ ...initial, tags: normalizeTags(initial.tags) });
+/** Choix des tags d'un projet : on clique sur les tags déjà créés (partagés par toutes les cartes). */
+function TagPicker({ selected, library, onToggle, onCreate }) {
+  return (
+    <div className="adm-field adm-field--wide adm-tags">
+      <span>Étiquettes (cliquez pour ajouter ou retirer)</span>
+      <div className="adm-tag-list">
+        {library.length === 0 && <small>Aucun tag créé pour l'instant : créez-en un ci-dessous.</small>}
+        {library.map((tag) => (
+          <button type="button" key={tag.label} className={`adm-tag-chip adm-tag-pick ${selected.includes(tag.label) ? "is-on" : ""}`} style={{ "--tag": tag.color }} aria-pressed={selected.includes(tag.label)} onClick={() => onToggle(tag.label)}>
+            {selected.includes(tag.label) && <Check size={12} />} {tag.label}
+          </button>
+        ))}
+      </div>
+      <NewTagForm onCreate={onCreate} />
+    </div>
+  );
+}
+
+/** Onglet « Tags » : couleur et suppression, valables pour toutes les cartes. */
+function TagsManager({ library, projects, onCreate, onColor, onDelete }) {
+  const [confirm, setConfirm] = useState(null);
+  const uses = (label) => projects.filter((p) => p.tags.includes(label)).length;
+  return (
+    <>
+      <h3 className="adm-section-title">Mes tags ({library.length})</h3>
+      <p className="adm-notice">Un tag créé ici est disponible sur toutes les cartes. Changer sa couleur la change partout.</p>
+      <ul className="adm-list">
+        {library.map((tag) => (
+          <li className="adm-row" key={tag.label}>
+            <span className="adm-tag-chip" style={{ "--tag": tag.color }}>
+              <input type="color" value={tag.color} aria-label={`Couleur de ${tag.label}`} onChange={(e) => onColor(tag.label, e.target.value)} />
+              {tag.label}
+            </span>
+            <div className="adm-row-info"><span>Utilisé sur {uses(tag.label)} carte{uses(tag.label) > 1 ? "s" : ""}</span></div>
+            <div className="adm-row-actions">
+              {confirm === tag.label ? (
+                <button className="adm-btn adm-btn--danger" onClick={async () => { await onDelete(tag.label); setConfirm(null); }}>Confirmer</button>
+              ) : (
+                <button className="adm-icon-btn adm-icon-btn--danger" onClick={() => setConfirm(tag.label)} onBlur={() => setConfirm(null)} aria-label={`Supprimer ${tag.label}`}><Trash2 size={15} /></button>
+              )}
+            </div>
+          </li>
+        ))}
+        {library.length === 0 && <li className="adm-empty">Aucun tag pour l'instant.</li>}
+      </ul>
+      <NewTagForm onCreate={onCreate} />
+    </>
+  );
+}
+
+function ProjectForm({ initial, library, onCreateTag, mode, onCancel, onSubmit }) {
+  const [draft, setDraft] = useState({ ...initial, tags: normalizeTags(initial.tags).map((t) => t.label) });
+  const toggleTag = (label) => setDraft((d) => ({ ...d, tags: d.tags.includes(label) ? d.tags.filter((t) => t !== label) : [...d.tags, label] }));
+  async function createTag(tag) { await onCreateTag(tag); setDraft((d) => ({ ...d, tags: d.tags.includes(tag.label) ? d.tags : [...d.tags, tag.label] })); }
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
   const set = (key) => (event) => setDraft((d) => ({ ...d, [key]: event.target.value }));
@@ -141,7 +173,7 @@ function ProjectForm({ initial, categories, knownTags, mode, onCancel, onSubmit 
         <label className="adm-field"><span>Type de projet</span><input value={draft.type} onChange={set("type")} placeholder="Ex. Plateforme éducative" /></label>
         <label className="adm-field"><span>Lien de redirection</span><input type="text" inputMode="url" value={draft.url} onChange={set("url")} placeholder="https://… (vide = carte non cliquable)" /></label>
         <label className="adm-field adm-field--wide"><span>Description</span><textarea rows={3} value={draft.description} onChange={set("description")} /></label>
-        <TagEditor tags={draft.tags} known={knownTags} onChange={(tags) => setDraft((d) => ({ ...d, tags }))} />
+        <TagPicker selected={draft.tags} library={library} onToggle={toggleTag} onCreate={createTag} />
       </div>
 
       <div className="adm-image-box">
@@ -168,7 +200,7 @@ function ProjectForm({ initial, categories, knownTags, mode, onCancel, onSubmit 
 }
 
 /* ───────────── Panneau admin ───────────── */
-export function AdminPanel({ projects, mode, onSave, onReset, onLogout, onClose }) {
+export function AdminPanel({ projects, tags: library, mode, onSave, onReset, onLogout, onClose }) {
   const [editing, setEditing] = useState(null); // { project, isNew }
   const [confirmId, setConfirmId] = useState(null);
   const [status, setStatus] = useState({ type: "", text: "" });
@@ -180,13 +212,12 @@ export function AdminPanel({ projects, mode, onSave, onReset, onLogout, onClose 
     return () => { window.removeEventListener("keydown", onKey); document.body.style.overflow = ""; };
   }, [editing, onClose]);
 
-  const categories = [...new Set(projects.map((p) => p.category))];
-  const knownTags = [...new Map(projects.flatMap((p) => normalizeTags(p.tags)).map((t) => [t.label.toLowerCase(), t])).values()];
+  const [tab, setTab] = useState("projects");
 
-  async function persist(list, message) {
+  async function persist(list, message, lib) {
     setStatus({ type: "", text: "Enregistrement…" });
     try {
-      await onSave(list);
+      await onSave(list, lib);
       setStatus({ type: "ok", text: message });
       return true;
     } catch (err) {
@@ -194,6 +225,13 @@ export function AdminPanel({ projects, mode, onSave, onReset, onLogout, onClose 
       return false;
     }
   }
+
+  async function createTag(tag) {
+    if (library.some((t) => t.label.toLowerCase() === tag.label.toLowerCase())) return;
+    await persist(projects, "Tag créé.", [...library, tag]);
+  }
+  const changeTagColor = (label, color) => persist(projects, "Couleur mise à jour.", library.map((t) => (t.label === label ? { ...t, color } : t)));
+  const deleteTag = (label) => persist(projects.map((p) => ({ ...p, tags: p.tags.filter((t) => t !== label) })), "Tag supprimé.", library.filter((t) => t.label !== label));
 
   async function submitProject(project) {
     const exists = projects.some((p) => p.id === project.id);
@@ -238,7 +276,8 @@ export function AdminPanel({ projects, mode, onSave, onReset, onLogout, onClose 
 
       <div className="adm-body">
         <nav className="adm-tabs" aria-label="Sections admin">
-          <button className="adm-tab is-active" type="button">Projets réalisés</button>
+          <button className={`adm-tab ${tab === "projects" ? "is-active" : ""}`} type="button" onClick={() => { setTab("projects"); setEditing(null); }}>Projets réalisés</button>
+          <button className={`adm-tab ${tab === "tags" ? "is-active" : ""}`} type="button" onClick={() => { setTab("tags"); setEditing(null); }}>Tags</button>
         </nav>
 
         <main className="adm-main">
@@ -246,10 +285,12 @@ export function AdminPanel({ projects, mode, onSave, onReset, onLogout, onClose 
             <p className="adm-notice">Mode local : les changements ne sont visibles que sur cet appareil. Pour les publier pour tous les visiteurs, activez l'API en ligne (voir <code>README-ADMIN.md</code>).</p>
           )}
 
-          {editing ? (
+          {tab === "tags" ? (
+            <TagsManager library={library} projects={projects} onCreate={createTag} onColor={changeTagColor} onDelete={deleteTag} />
+          ) : editing ? (
             <>
               <h3 className="adm-section-title">{editing.isNew ? "Nouveau projet" : `Modifier « ${editing.project.title} »`}</h3>
-              <ProjectForm initial={editing.project} categories={categories} knownTags={knownTags} mode={mode} onCancel={() => setEditing(null)} onSubmit={submitProject} />
+              <ProjectForm initial={editing.project} library={library} onCreateTag={createTag} mode={mode} onCancel={() => setEditing(null)} onSubmit={submitProject} />
             </>
           ) : (
             <>

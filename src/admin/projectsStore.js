@@ -3,6 +3,7 @@ import { projects as defaultProjects } from "../content.js";
 import { getCategory, normalizeTags } from "../categories.js";
 
 const LOCAL_KEY = "portfolio-projects-v1";
+const LOCAL_TAGS_KEY = "portfolio-tags-v1";
 // Empreinte SHA-256 du mot de passe admin (mode local uniquement — voir README-ADMIN.md)
 const LOCAL_PASSWORD_HASH = "d60e0e259a7efbb65f887b4cc8993e0ab78ced1fb25aa38ab633681cd32bcd90";
 
@@ -11,7 +12,7 @@ let adminPassword = ""; // gardé en mémoire uniquement, le temps de la session
 const slug = (text) => String(text).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 export function withIds(list) {
-  return list.map((project, index) => ({ ...project, category: getCategory(project.category).label, tags: normalizeTags(project.tags), id: project.id || `${slug(project.title) || "projet"}-${index}` }));
+  return list.map((project, index) => ({ ...project, category: getCategory(project.category).label, tags: normalizeTags(project.tags).map((t) => t.label), id: project.id || `${slug(project.title) || "projet"}-${index}` }));
 }
 
 export function newId() {
@@ -25,6 +26,23 @@ function readLocal() {
   } catch {
     return null;
   }
+}
+
+function readLocalTags() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(LOCAL_TAGS_KEY));
+    return Array.isArray(raw) ? raw : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Bibliothèque de tags partagée : tags enregistrés + tous ceux trouvés dans les projets (anciens tags inclus). */
+function buildLibrary(rawProjects, stored) {
+  const map = new Map();
+  normalizeTags(stored).forEach((t) => map.set(t.label.toLowerCase(), t));
+  (rawProjects || []).forEach((p) => normalizeTags(p.tags).forEach((t) => { if (!map.has(t.label.toLowerCase())) map.set(t.label.toLowerCase(), t); }));
+  return [...map.values()];
 }
 
 async function sha256(text) {
@@ -46,6 +64,7 @@ async function fetchRemote() {
 /** Liste des projets : API en ligne si elle existe, sinon stockage local du navigateur. */
 export function usePortfolioProjects() {
   const [projects, setProjects] = useState(() => readLocal() || withIds(defaultProjects));
+  const [tags, setTags] = useState(() => buildLibrary(readLocal() || defaultProjects, readLocalTags()));
   const [mode, setMode] = useState("local"); // "local" | "remote"
 
   useEffect(() => {
@@ -54,39 +73,44 @@ export function usePortfolioProjects() {
       if (cancelled || !data) return;
       setMode("remote");
       if (Array.isArray(data.projects)) setProjects(withIds(data.projects));
+      setTags(buildLibrary(Array.isArray(data.projects) ? data.projects : [], data.tags));
     });
     return () => { cancelled = true; };
   }, []);
 
-  const saveProjects = useCallback(async (list) => {
+  const saveProjects = useCallback(async (list, tagList) => {
     const clean = withIds(list);
+    const library = tagList || tags;
     if (mode === "remote") {
       const res = await fetch("/api/projects", {
         method: "PUT",
         headers: { "Content-Type": "application/json", "x-admin-password": adminPassword },
-        body: JSON.stringify({ projects: clean }),
+        body: JSON.stringify({ projects: clean, tags: library }),
       });
       if (!res.ok) throw new Error(res.status === 401 ? "Session expirée : reconnectez-vous." : "Échec de l'enregistrement.");
     } else {
       try {
         localStorage.setItem(LOCAL_KEY, JSON.stringify(clean));
+        localStorage.setItem(LOCAL_TAGS_KEY, JSON.stringify(library));
       } catch {
         throw new Error("Stockage du navigateur plein : utilisez des images plus légères.");
       }
     }
     setProjects(clean);
-  }, [mode]);
+    setTags(library);
+  }, [mode, tags]);
 
   const resetProjects = useCallback(async () => {
     if (mode === "remote") {
-      await saveProjects(defaultProjects);
+      await saveProjects(defaultProjects, buildLibrary(defaultProjects, []));
     } else {
-      try { localStorage.removeItem(LOCAL_KEY); } catch { /* ignoré */ }
+      try { localStorage.removeItem(LOCAL_KEY); localStorage.removeItem(LOCAL_TAGS_KEY); } catch { /* ignoré */ }
       setProjects(withIds(defaultProjects));
+      setTags(buildLibrary(defaultProjects, []));
     }
   }, [mode, saveProjects]);
 
-  return { projects, mode, saveProjects, resetProjects };
+  return { projects, tags, mode, saveProjects, resetProjects };
 }
 
 export async function verifyPassword(password, mode) {
