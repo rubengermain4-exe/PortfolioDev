@@ -109,6 +109,11 @@ button { color: inherit; }
 }
 .visual-disc { position: absolute; z-index: 2; top: 50%; left: 50%; width: min(66%, 320px); aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; overflow: hidden; background: #0b0b14; box-shadow: 0 0 0 10px rgba(123, 91, 219, .08), 0 0 0 1px rgba(176, 138, 255, .35), 0 24px 70px rgba(0, 0, 0, .55), 0 0 90px rgba(139, 87, 245, .18); }
 .visual-disc video { width: 100%; height: 100%; object-fit: cover; display: block; transform: scale(1.02); pointer-events: none; }
+.disc-avatar { position: absolute; z-index: 2; top: 50%; left: 50%; width: 32%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: #14132a; box-shadow: 0 0 0 3px rgba(12, 13, 26, .9), 0 0 0 4px rgba(176, 138, 255, .55), 0 6px 20px rgba(0, 0, 0, .5); }
+.disc-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
+.disc-avatar > span:not(.status-dot) { width: 100%; height: 100%; display: grid; place-items: center; color: #e6dcff; font-weight: 800; font-size: 1.4rem; }
+.disc-avatar > span b { color: var(--violet-bright); }
+.disc-avatar .status-dot { right: 2%; bottom: 2%; width: 20%; height: 20%; border-width: 3px; }
 .music-glyph { position: absolute; z-index: 3; color: #c3a6ff; font-size: 22px; line-height: 1; opacity: 0; text-shadow: 0 0 14px rgba(163, 113, 255, .6); animation: glyph-rise 6s ease-in infinite; pointer-events: none; }
 .music-glyph--a { left: 22%; top: 38%; --gx: -18px; }
 .music-glyph--b { right: 20%; top: 62%; color: #5ddae8; text-shadow: 0 0 14px rgba(93, 218, 232, .55); --gx: 22px; animation-delay: -2s; font-size: 26px; }

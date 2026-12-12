@@ -224,6 +224,14 @@ function App() {
             <div className="visual-label"><span>ESPACE PERSONNEL</span><span>RG / 2026</span></div>
             <div className="visual-disc">
               <video src="/cd.mp4" autoPlay muted loop playsInline preload="auto" aria-hidden="true" />
+              <div className="disc-avatar">
+                {discord?.avatarUrl ? (
+                  <img src={discord.avatarUrl} alt={`Photo de profil de ${profile.name}`} />
+                ) : (
+                  <span>RG<b>.</b></span>
+                )}
+                {discord?.status && <span className={`status-dot status-${discord.status}`} title={discord.status} />}
+              </div>
             </div>
             <div className="visual-note visual-note--top"><span className="note-pip" /> Création numérique</div>
             <div className="visual-note visual-note--bottom"><span className="note-code">{`</>`}</span> Idée → projet</div>
