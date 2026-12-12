@@ -485,3 +485,14 @@ a.project-card:hover .project-arrow { background: rgba(155, 98, 255, .16); borde
 .filter-button.is-cat:hover { border-color: var(--c1); }
 .filter-button.is-cat.active { background: linear-gradient(110deg, var(--c1), var(--c2)); box-shadow: 0 4px 13px color-mix(in srgb, var(--c2) 35%, transparent); }
 .adm-field select { width: 100%; min-height: 40px; padding: 0 12px; border: 1px solid rgba(160, 146, 201, .3); border-radius: 9px; color: var(--text); background: #0b0c18; font: inherit; }
+
+/* ───────────── Barre de défilement personnalisée ───────────── */
+html { scrollbar-width: thin; scrollbar-color: #8a55f0 #0a0b16; } /* Firefox */
+* { scrollbar-width: thin; scrollbar-color: #8a55f0 transparent; }
+::-webkit-scrollbar { width: 12px; height: 12px; }
+::-webkit-scrollbar-track { background: #0a0b16; border-left: 1px solid rgba(178, 166, 241, .10); }
+::-webkit-scrollbar-thumb { border: 3px solid #0a0b16; border-radius: 999px; background: linear-gradient(180deg, #9b62ff 0%, #6d3fd9 50%, #53dded 100%); box-shadow: 0 0 10px rgba(155, 98, 255, .55); }
+::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg, #b08aff 0%, #8a55f0 50%, #7aeaf6 100%); box-shadow: 0 0 14px rgba(83, 221, 237, .6); }
+::-webkit-scrollbar-thumb:active { background: linear-gradient(180deg, #53dded, #9b62ff); }
+::-webkit-scrollbar-corner { background: #0a0b16; }
+::-webkit-scrollbar-button { display: none; height: 0; width: 0; }
