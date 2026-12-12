@@ -9,12 +9,12 @@ export const profile = {
   name: "Ruben Germain",
   role: "Développeur · Créateur · Passionné",
   location: "Gabon",
-  email: "",
+  email: "Rubengermain4@gmail.com",
   bio: "Je développe des sites web, des bots Discord, des logiciels et des mods de jeux. J’aime transformer une idée en une expérience numérique claire, utile et mémorable.",
 };
 
 export const socialLinks = [
-  { label: "Discord", handle: "Votre profil Discord", href: "", short: "DC" },
+  { label: "Discord", handle: "PrinceRuben404", href: "https://discord.com/users/1485258475700228108", short: "DC" },
   { label: "GitHub", handle: "Votre compte GitHub", href: "", short: "GH" },
   { label: "YouTube", handle: "Votre chaîne YouTube", href: "", short: "YT" },
   { label: "TikTok", handle: "Votre compte TikTok", href: "", short: "TT" },

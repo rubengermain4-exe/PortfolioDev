@@ -16,6 +16,7 @@ import {
   Layers3,
   Mail,
   Menu,
+  MessageCircle,
   Monitor,
   Send,
   Sparkles,
@@ -355,8 +356,14 @@ function App() {
                 <div className="contact-detail-icon"><Mail size={19} /></div>
                 <div className="contact-detail-copy"><span>ÉCRIVEZ-MOI</span>{profile.email ? <button type="button" onClick={copyEmail} className="email-button">{copied ? "Adresse copiée !" : profile.email} {copied ? <Check size={14} /> : <ArrowUpRight size={14} />}</button> : <span className="email-placeholder">Ajoutez votre e-mail dans <code>src/content.js</code></span>}</div>
               </div>
+              {socialLinks.filter((link) => link.label === "Discord" && link.href).map((link) => (
+                <div className="contact-details contact-details--next" key={link.label}>
+                  <div className="contact-detail-icon"><MessageCircle size={19} /></div>
+                  <div className="contact-detail-copy"><span>DISCORD</span><a className="email-button" href={link.href} target="_blank" rel="noreferrer">{link.handle} <ArrowUpRight size={14} /></a></div>
+                </div>
+              ))}
               <div className="social-row" aria-label="Réseaux sociaux">
-                {socialLinks.filter((link) => link.href).map((link) => <a key={link.label} href={link.href} aria-label={link.label} target="_blank" rel="noreferrer"><span>{link.short}</span></a>)}
+                {socialLinks.filter((link) => link.href).map((link) => <a key={link.label} href={link.href} aria-label={link.label} title={link.handle || link.label} target="_blank" rel="noreferrer"><span>{link.short}</span></a>)}
                 {!socialLinks.some((link) => link.href) && <span className="social-placeholder">Vos réseaux sociaux apparaîtront ici après personnalisation.</span>}
               </div>
             </div>

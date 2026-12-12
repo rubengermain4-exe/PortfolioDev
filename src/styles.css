@@ -517,3 +517,4 @@ html { scrollbar-width: thin; scrollbar-color: #8a55f0 #0a0b16; } /* Firefox */
 .adm-tag-pick { font-family: inherit; cursor: pointer; padding: 5px 11px; transition: background .15s ease, color .15s ease; }
 .adm-tag-pick:hover { background: color-mix(in srgb, var(--tag) 26%, transparent); }
 .adm-tag-pick.is-on { color: #0b0c18; background: var(--tag); border-color: var(--tag); }
+.contact-details--next { margin-top: 16px; }
