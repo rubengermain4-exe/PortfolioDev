@@ -518,3 +518,12 @@ html { scrollbar-width: thin; scrollbar-color: #8a55f0 #0a0b16; } /* Firefox */
 .adm-tag-pick:hover { background: color-mix(in srgb, var(--tag) 26%, transparent); }
 .adm-tag-pick.is-on { color: #0b0c18; background: var(--tag); border-color: var(--tag); }
 .contact-details--next { margin-top: 16px; }
+
+/* ───────────── Image de contact (remplace le formulaire) ───────────── */
+.contact-visual { position: relative; z-index: 1; align-self: center; margin: 0; overflow: hidden; border: 1px solid rgba(162, 149, 202, .28); border-radius: 14px; box-shadow: 0 20px 55px rgba(0, 0, 0, .35), 0 0 40px rgba(120, 80, 235, .18); }
+.contact-visual img { display: block; width: 100%; height: auto; }
+.contact-hotspot { position: absolute; border-radius: 16px; transition: box-shadow .2s ease, background .2s ease; }
+.contact-hotspot:hover, .contact-hotspot:focus-visible { background: rgba(255, 255, 255, .10); box-shadow: 0 0 0 2px rgba(255, 255, 255, .55), 0 0 24px rgba(255, 255, 255, .35); outline: none; }
+.contact-hotspot--mail { left: 4%; top: 0; width: 22%; height: 33%; }
+.contact-hotspot--wa { left: 78%; top: 2%; width: 16%; height: 29%; }
+.contact-hotspot--dc { left: 59%; top: 55%; width: 19%; height: 35%; }

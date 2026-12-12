@@ -368,22 +368,12 @@ function App() {
                 {!socialLinks.some((link) => link.href) && <span className="social-placeholder">Vos réseaux sociaux apparaîtront ici après personnalisation.</span>}
               </div>
             </div>
-            <form className="contact-form" onSubmit={handleSubmit}>
-              <div className="form-header"><span>VOTRE MESSAGE</span><span>RG / 06</span></div>
-              <label htmlFor="contact-name">Votre nom</label>
-              <input id="contact-name" name="name" autoComplete="name" placeholder="Comment vous appeler ?" required />
-              <label htmlFor="contact-email">Votre e-mail</label>
-              <input id="contact-email" name="email" type="email" autoComplete="email" placeholder="vous@exemple.com" required />
-              <label htmlFor="contact-message">Votre message</label>
-              <textarea id="contact-message" name="message" rows="4" placeholder="Parlez-moi de votre idée…" required />
-              {formState !== "idle" && <p className={`form-feedback ${formState === "unconfigured" ? "is-notice" : ""}`} role="status">
-                {formState === "missing" && "Merci de compléter les trois champs."}
-                {formState === "unconfigured" && "Ajoutez l’adresse de réception dans src/content.js pour activer l’envoi par e-mail."}
-                {formState === "sent" && "Votre application e-mail va s’ouvrir avec le message préparé."}
-              </p>}
-              <button className="button button-primary form-submit" type="submit">Préparer mon message <Send size={15} /></button>
-              <span className="form-privacy">Le formulaire ouvre votre application e-mail — aucun message n’est stocké sur ce site.</span>
-            </form>
+            <figure className="contact-visual">
+              <img src="/contact-image.webp" alt="Illustration : Gmail, WhatsApp et Discord" loading="lazy" />
+              <a className="contact-hotspot contact-hotspot--mail" href={`mailto:${profile.email}`} aria-label="M’écrire par e-mail" />
+              <a className="contact-hotspot contact-hotspot--wa" href={socialLinks.find((l) => l.label === "WhatsApp")?.href} target="_blank" rel="noreferrer" aria-label="Me contacter sur WhatsApp" />
+              <a className="contact-hotspot contact-hotspot--dc" href={socialLinks.find((l) => l.label === "Discord")?.href} target="_blank" rel="noreferrer" aria-label="Me contacter sur Discord" />
+            </figure>
           </div>
         </section>
       </main>
