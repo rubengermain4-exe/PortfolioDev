@@ -71,7 +71,7 @@ export const projects = [
   },
   {
     title: "NovaChat",
-    category: "Discord",
+    category: "Bot Discord",
     type: "Expérience communautaire",
     description: "Une expérience de discussion alternative, pensée pour rapprocher les communautés.",
     tags: ["Communauté", "Chat"],
@@ -79,7 +79,7 @@ export const projects = [
   },
   {
     title: "MythicWorld",
-    category: "Jeux",
+    category: "Jeu",
     type: "Serveur Minecraft",
     description: "Un univers de jeu et une expérience communautaire autour de Minecraft.",
     tags: ["Minecraft", "Jeu"],

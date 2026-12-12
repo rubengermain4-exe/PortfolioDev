@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { projects as defaultProjects } from "../content.js";
+import { getCategory } from "../categories.js";
 
 const LOCAL_KEY = "portfolio-projects-v1";
 // Empreinte SHA-256 du mot de passe admin (mode local uniquement — voir README-ADMIN.md)
@@ -10,7 +11,7 @@ let adminPassword = ""; // gardé en mémoire uniquement, le temps de la session
 const slug = (text) => String(text).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 export function withIds(list) {
-  return list.map((project, index) => ({ ...project, id: project.id || `${slug(project.title) || "projet"}-${index}` }));
+  return list.map((project, index) => ({ ...project, category: getCategory(project.category).label, id: project.id || `${slug(project.title) || "projet"}-${index}` }));
 }
 
 export function newId() {

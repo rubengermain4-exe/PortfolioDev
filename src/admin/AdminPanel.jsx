@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowUp, Check, Download, ImagePlus, LogOut, Pencil, Plus, RotateCcw, Trash2, X } from "lucide-react";
+import { CATEGORIES } from "../categories.js";
 import { newId, prepareImage, verifyPassword } from "./projectsStore.js";
 
 /* ───────────── Fenêtre de connexion ───────────── */
@@ -79,7 +80,7 @@ function ProjectForm({ initial, categories, mode, onCancel, onSubmit }) {
     onSubmit({
       ...rest,
       title: draft.title.trim(),
-      category: draft.category.trim() || "Web",
+      category: draft.category || "Web",
       type: draft.type.trim(),
       description: draft.description.trim(),
       tags: tagsText.split(",").map((t) => t.trim()).filter(Boolean),
@@ -92,8 +93,9 @@ function ProjectForm({ initial, categories, mode, onCancel, onSubmit }) {
       <div className="adm-form-grid">
         <label className="adm-field"><span>Titre</span><input value={draft.title} onChange={set("title")} required /></label>
         <label className="adm-field"><span>Catégorie</span>
-          <input list="adm-categories" value={draft.category} onChange={set("category")} />
-          <datalist id="adm-categories">{categories.map((c) => <option key={c} value={c} />)}</datalist>
+          <select value={draft.category} onChange={set("category")}>
+            {CATEGORIES.map((c) => <option key={c.key} value={c.label}>{c.label}</option>)}
+          </select>
         </label>
         <label className="adm-field"><span>Type de projet</span><input value={draft.type} onChange={set("type")} placeholder="Ex. Plateforme éducative" /></label>
         <label className="adm-field"><span>Lien de redirection</span><input type="text" inputMode="url" value={draft.url} onChange={set("url")} placeholder="https://… (vide = carte non cliquable)" /></label>
@@ -174,7 +176,7 @@ export function AdminPanel({ projects, mode, onSave, onReset, onLogout, onClose 
     URL.revokeObjectURL(link.href);
   }
 
-  const blank = { id: newId(), title: "", category: categories[0] || "Web", type: "", description: "", tags: [], url: "", image: "" };
+  const blank = { id: newId(), title: "", category: "Web", type: "", description: "", tags: [], url: "", image: "" };
 
   return (
     <div className="adm-overlay" role="dialog" aria-modal="true" aria-label="Espace admin">

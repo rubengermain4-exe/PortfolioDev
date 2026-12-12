@@ -23,10 +23,10 @@ import {
   Zap,
 } from "lucide-react";
 import { discordUserId, profile, services, skills, socialLinks } from "./content.js";
+import { CATEGORIES, getCategory } from "./categories.js";
 import { useDiscordProfile } from "./useDiscordProfile.js";
 import { AdminLogin, AdminPanel } from "./admin/AdminPanel.jsx";
 import { clearAdminSession, usePortfolioProjects } from "./admin/projectsStore.js";
-import MahoragaShimeji from "./MahoragaShimeji.jsx";
 
 function BrandMark({ discord }) {
   return (
@@ -121,7 +121,7 @@ function App() {
     return () => { cancelled = true; };
   }, [discord?.avatarUrl]);
 
-  const filters = useMemo(() => ["Tous", ...new Set(projects.map((project) => project.category))], [projects]);
+  const filters = useMemo(() => ["Tous", ...CATEGORIES.filter((c) => projects.some((p) => getCategory(p.category).key === c.key)).map((c) => c.label)], [projects]);
   const currentFilter = filters.includes(activeFilter) ? activeFilter : "Tous";
   const visibleProjects = useMemo(
     () => currentFilter === "Tous" ? projects : projects.filter((project) => project.category === currentFilter),
@@ -287,7 +287,7 @@ function App() {
             <span className="projects-count"><span className="count-dot" /> {String(visibleProjects.length).padStart(2, "0")} projets présentés</span>
             <div className="filter-list" aria-label="Filtrer les projets">
               {filters.map((filter) => (
-                <button key={filter} type="button" className={currentFilter === filter ? "filter-button active" : "filter-button"} aria-pressed={currentFilter === filter} onClick={() => setActiveFilter(filter)}>{filter}</button>
+                <button key={filter} type="button" style={filter === "Tous" ? undefined : { "--c1": getCategory(filter).c1, "--c2": getCategory(filter).c2 }} className={(currentFilter === filter ? "filter-button active" : "filter-button") + (filter === "Tous" ? "" : " is-cat")} aria-pressed={currentFilter === filter} onClick={() => setActiveFilter(filter)}>{filter}</button>
               ))}
             </div>
           </div>
@@ -296,9 +296,9 @@ function App() {
               const CardTag = project.url ? "a" : "article";
               const linkProps = project.url ? { href: project.url, target: "_blank", rel: "noreferrer", "aria-label": `${project.title} : ouvrir le site` } : {};
               return (
-              <CardTag className={`project-card ${project.url ? "is-link" : ""}`} key={project.title} {...linkProps}>
+              <CardTag className={`project-card ${project.url ? "is-link" : ""}`} style={{ "--c1": getCategory(project.category).c1, "--c2": getCategory(project.category).c2 }} key={project.id || project.title} {...linkProps}>
                 <div className={`project-visual project-visual--${index % 3}`}>
-                  <div className="project-visual-top"><span>{project.category.toUpperCase()}</span><span>{String(index + 1).padStart(2, "0")} / {String(projects.length).padStart(2, "0")}</span></div>
+                  <div className="project-visual-top"><span>{getCategory(project.category).label.toUpperCase()}</span><span>{String(index + 1).padStart(2, "0")} / {String(projects.length).padStart(2, "0")}</span></div>
                   {project.image ? (
                     <img className="project-image" src={project.image} alt={`Aperçu de ${project.title}`} />
                   ) : (
@@ -401,7 +401,6 @@ function App() {
           onClose={() => setAdminView("closed")}
         />
       )}
-      <MahoragaShimeji />
     </>
   );
 }

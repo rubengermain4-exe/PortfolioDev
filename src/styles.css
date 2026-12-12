@@ -472,3 +472,16 @@ a.project-card:hover .project-arrow { background: rgba(155, 98, 255, .16); borde
   .adm-row { flex-wrap: wrap; }
   .adm-row-actions { width: 100%; justify-content: flex-end; }
 }
+
+/* ───────────── Couleurs par catégorie (--c1 / --c2 posées sur chaque carte) ───────────── */
+.project-card { --c1: #9b62ff; --c2: #6d3fd9; border-color: color-mix(in srgb, var(--c1) 30%, transparent); background: linear-gradient(160deg, color-mix(in srgb, var(--c2) 26%, #11122a) 0%, rgba(11, 12, 23, .97) 62%); }
+.project-card:hover { border-color: var(--c1); box-shadow: 0 14px 32px color-mix(in srgb, var(--c2) 28%, transparent); }
+.project-visual, .project-visual--1, .project-visual--2 { background: radial-gradient(ellipse at 50% 45%, color-mix(in srgb, var(--c1) 38%, transparent), transparent 62%), linear-gradient(135deg, color-mix(in srgb, var(--c2) 55%, #0b0c18), #0b0c18); border-bottom-color: color-mix(in srgb, var(--c1) 40%, transparent); }
+.project-visual::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(180deg, transparent 45%, color-mix(in srgb, var(--c2) 55%, transparent) 100%); mix-blend-mode: soft-light; }
+.project-visual-top { z-index: 2; }
+.project-visual-top span:first-child { color: #fff; padding: 3px 7px; border-radius: 5px; background: linear-gradient(110deg, var(--c1), var(--c2)); font-weight: 700; }
+.project-arrow { color: var(--c1); border-color: color-mix(in srgb, var(--c1) 45%, transparent); }
+.project-type { color: var(--c1); }
+.filter-button.is-cat:hover { border-color: var(--c1); }
+.filter-button.is-cat.active { background: linear-gradient(110deg, var(--c1), var(--c2)); box-shadow: 0 4px 13px color-mix(in srgb, var(--c2) 35%, transparent); }
+.adm-field select { width: 100%; min-height: 40px; padding: 0 12px; border: 1px solid rgba(160, 146, 201, .3); border-radius: 9px; color: var(--text); background: #0b0c18; font: inherit; }
