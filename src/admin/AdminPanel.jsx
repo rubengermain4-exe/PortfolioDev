@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowUp, Check, Download, ImagePlus, LogOut, Pencil, Plus, RotateCcw, Trash2, X } from "lucide-react";
-import { CATEGORIES } from "../categories.js";
+import { CATEGORIES, TAG_COLORS, normalizeTags } from "../categories.js";
 import { newId, prepareImage, verifyPassword } from "./projectsStore.js";
 
 /* ───────────── Fenêtre de connexion ───────────── */
@@ -49,8 +49,49 @@ export function AdminLogin({ mode, onSuccess, onClose }) {
 }
 
 /* ───────────── Formulaire d'un projet ───────────── */
-function ProjectForm({ initial, categories, mode, onCancel, onSubmit }) {
-  const [draft, setDraft] = useState({ ...initial, tagsText: (initial.tags || []).join(", ") });
+function TagEditor({ tags, known, onChange }) {
+  const [label, setLabel] = useState("");
+  const [color, setColor] = useState(TAG_COLORS[0]);
+
+  function onLabel(value) {
+    setLabel(value);
+    const match = known.find((t) => t.label.toLowerCase() === value.trim().toLowerCase());
+    if (match) setColor(match.color); // même nom = même couleur que d'habitude
+  }
+  function add() {
+    const clean = label.trim();
+    if (!clean || tags.some((t) => t.label.toLowerCase() === clean.toLowerCase())) return;
+    onChange([...tags, { label: clean, color }]);
+    setLabel("");
+  }
+  return (
+    <div className="adm-field adm-field--wide adm-tags">
+      <span>Étiquettes (tags)</span>
+      <div className="adm-tag-list">
+        {tags.length === 0 && <small>Aucun tag pour l'instant.</small>}
+        {tags.map((tag, i) => (
+          <span className="adm-tag-chip" key={tag.label} style={{ "--tag": tag.color }}>
+            <input type="color" value={tag.color} aria-label={`Couleur de ${tag.label}`} onChange={(e) => onChange(tags.map((t, j) => (j === i ? { ...t, color: e.target.value } : t)))} />
+            {tag.label}
+            <button type="button" aria-label={`Retirer ${tag.label}`} onClick={() => onChange(tags.filter((_, j) => j !== i))}><X size={12} /></button>
+          </span>
+        ))}
+      </div>
+      <div className="adm-tag-new">
+        <input value={label} list="adm-known-tags" placeholder="Nom du tag (ex. Éducation)" onChange={(e) => onLabel(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); add(); } }} />
+        <datalist id="adm-known-tags">{known.map((t) => <option key={t.label} value={t.label} />)}</datalist>
+        <div className="adm-swatches" role="radiogroup" aria-label="Couleur du tag">
+          {TAG_COLORS.map((c) => <button type="button" key={c} role="radio" aria-checked={color === c} className={color === c ? "is-on" : ""} style={{ background: c }} onClick={() => setColor(c)} aria-label={c} />)}
+          <input type="color" value={color} onChange={(e) => setColor(e.target.value)} aria-label="Couleur personnalisée" />
+        </div>
+        <button type="button" className="adm-btn" onClick={add} disabled={!label.trim()}><Plus size={14} /> Ajouter</button>
+      </div>
+    </div>
+  );
+}
+
+function ProjectForm({ initial, categories, knownTags, mode, onCancel, onSubmit }) {
+  const [draft, setDraft] = useState({ ...initial, tags: normalizeTags(initial.tags) });
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
   const set = (key) => (event) => setDraft((d) => ({ ...d, [key]: event.target.value }));
@@ -76,14 +117,14 @@ function ProjectForm({ initial, categories, mode, onCancel, onSubmit }) {
     if (!draft.title.trim()) { setError("Le titre est obligatoire."); return; }
     let url = draft.url.trim();
     if (url && !/^https?:\/\//i.test(url)) url = `https://${url}`;
-    const { tagsText, ...rest } = draft;
+    const { ...rest } = draft;
     onSubmit({
       ...rest,
       title: draft.title.trim(),
       category: draft.category || "Web",
       type: draft.type.trim(),
       description: draft.description.trim(),
-      tags: tagsText.split(",").map((t) => t.trim()).filter(Boolean),
+      tags: draft.tags,
       url,
     });
   }
@@ -100,7 +141,7 @@ function ProjectForm({ initial, categories, mode, onCancel, onSubmit }) {
         <label className="adm-field"><span>Type de projet</span><input value={draft.type} onChange={set("type")} placeholder="Ex. Plateforme éducative" /></label>
         <label className="adm-field"><span>Lien de redirection</span><input type="text" inputMode="url" value={draft.url} onChange={set("url")} placeholder="https://… (vide = carte non cliquable)" /></label>
         <label className="adm-field adm-field--wide"><span>Description</span><textarea rows={3} value={draft.description} onChange={set("description")} /></label>
-        <label className="adm-field adm-field--wide"><span>Étiquettes (séparées par des virgules)</span><input value={draft.tagsText} onChange={set("tagsText")} placeholder="Éducation, Interface web" /></label>
+        <TagEditor tags={draft.tags} known={knownTags} onChange={(tags) => setDraft((d) => ({ ...d, tags }))} />
       </div>
 
       <div className="adm-image-box">
@@ -140,6 +181,7 @@ export function AdminPanel({ projects, mode, onSave, onReset, onLogout, onClose 
   }, [editing, onClose]);
 
   const categories = [...new Set(projects.map((p) => p.category))];
+  const knownTags = [...new Map(projects.flatMap((p) => normalizeTags(p.tags)).map((t) => [t.label.toLowerCase(), t])).values()];
 
   async function persist(list, message) {
     setStatus({ type: "", text: "Enregistrement…" });
@@ -207,7 +249,7 @@ export function AdminPanel({ projects, mode, onSave, onReset, onLogout, onClose 
           {editing ? (
             <>
               <h3 className="adm-section-title">{editing.isNew ? "Nouveau projet" : `Modifier « ${editing.project.title} »`}</h3>
-              <ProjectForm initial={editing.project} categories={categories} mode={mode} onCancel={() => setEditing(null)} onSubmit={submitProject} />
+              <ProjectForm initial={editing.project} categories={categories} knownTags={knownTags} mode={mode} onCancel={() => setEditing(null)} onSubmit={submitProject} />
             </>
           ) : (
             <>

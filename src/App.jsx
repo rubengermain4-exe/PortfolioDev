@@ -23,7 +23,7 @@ import {
   Zap,
 } from "lucide-react";
 import { discordUserId, profile, services, skills, socialLinks } from "./content.js";
-import { CATEGORIES, getCategory } from "./categories.js";
+import { CATEGORIES, getCategory, normalizeTags } from "./categories.js";
 import { useDiscordProfile } from "./useDiscordProfile.js";
 import { AdminLogin, AdminPanel } from "./admin/AdminPanel.jsx";
 import { clearAdminSession, usePortfolioProjects } from "./admin/projectsStore.js";
@@ -311,7 +311,7 @@ function App() {
                 <div className="project-content">
                   <div className="project-title-row"><div><span className="project-type">{project.type}</span><h3>{project.title}</h3></div>{project.url && <span className="project-arrow"><ArrowUpRight size={18} /></span>}</div>
                   <p>{project.description}</p>
-                  <div className="project-tags">{project.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>
+                  <div className="project-tags">{normalizeTags(project.tags).map((tag) => <span key={tag.label} className="project-tag" style={{ "--tag": tag.color }}>{tag.label}</span>)}</div>
                 </div>
               </CardTag>
               );

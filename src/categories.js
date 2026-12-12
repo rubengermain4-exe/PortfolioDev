@@ -18,3 +18,13 @@ export function getCategory(value) {
   if (v.includes("vid")) return CATEGORIES[4];
   return CATEGORIES[1]; // Web par défaut
 }
+
+// ───────────── Tags colorés ─────────────
+export const TAG_COLORS = ["#9b62ff", "#53dded", "#3ddc97", "#ff9a3c", "#ff5a6a", "#4da3ff", "#ffd23f", "#ff7ad9"];
+
+/** Accepte d'anciens tags texte ("Web") ou des objets { label, color } et renvoie toujours des objets. */
+export function normalizeTags(tags) {
+  return (Array.isArray(tags) ? tags : [])
+    .map((t) => (typeof t === "string" ? { label: t, color: TAG_COLORS[0] } : { label: String(t?.label || ""), color: t?.color || TAG_COLORS[0] }))
+    .filter((t) => t.label.trim());
+}
