@@ -15,6 +15,7 @@ export const profile = {
 
 export const socialLinks = [
   { label: "Discord", handle: "PrinceRuben404", href: "https://discord.com/users/1485258475700228108", short: "DC" },
+  { label: "WhatsApp", handle: "+241 074176583", href: "https://wa.me/241074176583", short: "WA" },
   { label: "GitHub", handle: "Votre compte GitHub", href: "", short: "GH" },
   { label: "YouTube", handle: "Votre chaîne YouTube", href: "", short: "YT" },
   { label: "TikTok", handle: "Votre compte TikTok", href: "", short: "TT" },

@@ -17,6 +17,7 @@ import {
   Mail,
   Menu,
   MessageCircle,
+  Phone,
   Monitor,
   Send,
   Sparkles,
@@ -356,10 +357,10 @@ function App() {
                 <div className="contact-detail-icon"><Mail size={19} /></div>
                 <div className="contact-detail-copy"><span>ÉCRIVEZ-MOI</span>{profile.email ? <button type="button" onClick={copyEmail} className="email-button">{copied ? "Adresse copiée !" : profile.email} {copied ? <Check size={14} /> : <ArrowUpRight size={14} />}</button> : <span className="email-placeholder">Ajoutez votre e-mail dans <code>src/content.js</code></span>}</div>
               </div>
-              {socialLinks.filter((link) => link.label === "Discord" && link.href).map((link) => (
+              {socialLinks.filter((link) => ["Discord", "WhatsApp"].includes(link.label) && link.href).map((link) => (
                 <div className="contact-details contact-details--next" key={link.label}>
-                  <div className="contact-detail-icon"><MessageCircle size={19} /></div>
-                  <div className="contact-detail-copy"><span>DISCORD</span><a className="email-button" href={link.href} target="_blank" rel="noreferrer">{link.handle} <ArrowUpRight size={14} /></a></div>
+                  <div className="contact-detail-icon">{link.label === "WhatsApp" ? <Phone size={19} /> : <MessageCircle size={19} />}</div>
+                  <div className="contact-detail-copy"><span>{link.label.toUpperCase()}</span><a className="email-button" href={link.href} target="_blank" rel="noreferrer">{link.handle} <ArrowUpRight size={14} /></a></div>
                 </div>
               ))}
               <div className="social-row" aria-label="Réseaux sociaux">
