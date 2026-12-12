@@ -220,25 +220,16 @@ function App() {
             </div>
           </div>
 
-          <div className="hero-visual" aria-label="Emplacement réservé pour votre visuel personnel">
-            <div className="visual-orbit visual-orbit--one" />
-            <div className="visual-orbit visual-orbit--two" />
+          <div className="hero-visual" aria-label="Disque vinyle qui tourne">
             <div className="visual-label"><span>ESPACE PERSONNEL</span><span>RG / 2026</span></div>
-            {discord?.avatarUrl ? (
-              <div className="visual-avatar">
-                <img src={discord.avatarUrl} alt={`Photo de profil de ${profile.name}`} />
-                <span className={`status-dot status-${discord.status}`} title={discord.status} />
-              </div>
-            ) : (
-              <div className="visual-placeholder">
-                <div className="placeholder-corners" aria-hidden="true"><span /><span /><span /><span /></div>
-                <div className="placeholder-icon"><Layers3 size={27} strokeWidth={1.3} /></div>
-                <span className="placeholder-title">Votre visuel, votre univers</span>
-                <span className="placeholder-caption">EMPLACEMENT À PERSONNALISER</span>
-              </div>
-            )}
+            <div className="visual-disc">
+              <video src="/cd.mp4" autoPlay muted loop playsInline preload="auto" aria-hidden="true" />
+            </div>
             <div className="visual-note visual-note--top"><span className="note-pip" /> Création numérique</div>
             <div className="visual-note visual-note--bottom"><span className="note-code">{`</>`}</span> Idée → projet</div>
+            <span className="music-glyph music-glyph--a" aria-hidden="true">♪</span>
+            <span className="music-glyph music-glyph--b" aria-hidden="true">♫</span>
+            <span className="music-glyph music-glyph--c" aria-hidden="true">♬</span>
             <div className="hero-vertical-label">DÉVELOPPER AVEC INTENTION — 01</div>
           </div>
           <a className="scroll-cue" href="#apropos"><span>FAIRE DÉFILER</span><ArrowDown size={15} /></a>
